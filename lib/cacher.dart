@@ -20,7 +20,7 @@ class cacheManager{
 
   late Map<Type,dataCount> data;
   late SharedPreferences sp;
-  get classesKeys=>converter.keys;
+  Iterable<Type> get classesKeys=>converter.keys;
   final Map<Type,List<Function>> converter;
 
   int commits=0;
@@ -29,8 +29,8 @@ class cacheManager{
     SharedPreferences.getInstance().then((v){
       sp=v;
       classesKeys.forEach((c) {
-        if(v.containsKey(c)&&v.getString(c)!=null) {
-          data[c]=dataCount.fromMap(json.decode(v.getString(c)!));
+        if(v.containsKey(c.toString())&&v.getString(c.toString())!=null) {
+          data[c]=dataCount.fromMap(json.decode(v.getString(c.toString())!));
         }
       });
     });
@@ -43,7 +43,7 @@ class cacheManager{
     if(commits==maxCommit){
       classesKeys.forEach((k) {
         if(data[k]!=null)
-          sp.setString(k, json.encode(data[k]!.toMap()));});
+          sp.setString(k.toString(), json.encode(data[k]!.toMap()));});
       commits=0;
     }
   }
@@ -65,10 +65,12 @@ class cacheManager{
 
 
   void check(){
+    print("cacheManager instance:\n");
     data.forEach((key, value) {
       print(key);
       value.check();
     });
+    print("end check\n=============================\n\n");
   }
 }
 
@@ -82,12 +84,11 @@ class dataCount{
   dataCount():array=<String>["0"],map=<String,keyCount>{};
 
   void check(){
-    print("  array");
+    print("  usage rank:");
     array.forEach((e) {
-      print("    ${e}");
-      print("    ${map[e].toString()}");
+      print("    ${e} times :${map[e].toString()}");
     });
-    print("  map");
+    print("  data map:");
     map.forEach((key, value) {
       print("    key:${key}");
       print("    data:${value.toString()}");
@@ -139,6 +140,7 @@ class dataCount{
   void modify(String key,Map<String,dynamic> change){
     if(map.containsKey(key)){
       map[key]!.data=map[key]!.data..addAll(change);
+      insert(key, map[key]!.data);
     }
   }
 
@@ -189,7 +191,7 @@ class dataCount{
 class keyCount{
   late int count;
   late Map<String,dynamic> data;
-  keyCount({this.count=1,required this.data});
+  keyCount({this.count=1,required Map<String,dynamic> data}):this.data=data.cast<String,dynamic>();
 
   add1(){
     count++;
@@ -209,7 +211,7 @@ class keyCount{
   /// todo:here need to be changed as well
   keyCount.formMap(Map<String,dynamic> m){
     count=m["count"];
-    data=m["data"];
+    data=m["data"].cast<String,dynamic>();
   }
 
 }
